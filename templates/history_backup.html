@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scan History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <nav class="navbar">
+        <div>
+            <h2>Scan History</h2>
+            <p>Previous scan records stored in SQLite database</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Scanner</a>
+            <a href="/history">History</a>
+        </div>
+    </nav>
+
+    <section class="panel">
+        <div class="table-header">
+            <div>
+                <h1>History Records</h1>
+                <p>Review previous targets, vulnerability count, and AI risk result.</p>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Target URL</th>
+                        <th>Status</th>
+                        <th>Server</th>
+                        <th>Vulnerabilities</th>
+                        <th>Risk Score</th>
+                        <th>Risk Level</th>
+                        <th>Scan Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for scan in scans %}
+                    <tr>
+                        <td>{{ scan.id }}</td>
+                        <td class="url-cell">{{ scan.target_url }}</td>
+                        <td>{{ scan.status_code }}</td>
+                        <td>{{ scan.server }}</td>
+                        <td>{{ scan.total_vulnerabilities }}</td>
+                        <td>{{ scan.risk_score }}/100</td>
+                        <td>
+                            <span class="risk-badge {{ scan.risk_level|lower|replace(' ', '-') }}">
+                                {{ scan.risk_level }}
+                            </span>
+                        </td>
+                        <td>{{ scan.scan_time }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if scans|length == 0 %}
+                <p class="empty">No scan history available yet.</p>
+            {% endif %}
+        </div>
+    </section>
+
+</div>
+
+</body>
+</html>

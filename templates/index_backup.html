@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Web Vulnerability Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <nav class="navbar">
+        <div>
+            <h2>AI Web Scanner</h2>
+            <p>Intelligent vulnerability detection dashboard</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Scanner</a>
+            <a href="/history">History</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <span class="tag">Cybersecurity Semester Project</span>
+            <h1>AI Powered Web Vulnerability Scanner</h1>
+            <p>
+                Scan web applications for security headers, reflected XSS,
+                SQL injection indicators, forms, links, and AI-based risk score.
+            </p>
+        </div>
+
+        <form method="POST" class="scan-box">
+            <label>Target URL</label>
+		<div class="input-row">
+   			 <input type="text" name="url" placeholder="https://example.com" required>
+    			<button type="submit" name="scan_type" value="quick">Quick Scan</button>
+    			<button type="submit" name="scan_type" value="deep" class="secondary-btn">Deep Scan</button>
+		</div>
+
+		<a class="verify-link" href="/verify">Verify your domain for deep scan</a>
+            <small>Use only your own website, DVWA, Juice Shop, or authorized targets.</small>
+        </form>
+    </section>
+
+    {% if result %}
+
+        {% if result.error %}
+            <div class="alert">
+                <strong>Error:</strong> {{ result.error }}
+            </div>
+        {% else %}
+
+        <section class="summary-grid">
+
+            <div class="card">
+                <p class="card-label">Target</p>
+                <h3>{{ result.target_url }}</h3>
+            </div>
+
+            <div class="card">
+                <p class="card-label">HTTP Status</p>
+                <h3>{{ result.status_code }}</h3>
+            </div>
+
+            <div class="card">
+                <p class="card-label">Vulnerabilities</p>
+                <h3>{{ result.total_vulnerabilities }}</h3>
+            </div>
+
+            <div class="card">
+                <p class="card-label">Risk Level</p>
+                <h3>
+                    <span class="risk-badge {{ result.ai_risk.risk_level|lower|replace(' ', '-') }}">
+                        {{ result.ai_risk.risk_level }}
+                    </span>
+                </h3>
+            </div>
+
+        </section>
+
+        <section class="risk-panel">
+            <div class="risk-header">
+                <div>
+                    <h2>AI Risk Score</h2>
+                    <p>Calculated using vulnerability type and severity weight.</p>
+                </div>
+                <strong>{{ result.ai_risk.score }}/100</strong>
+            </div>
+
+            <div class="progress">
+                <div class="progress-fill" style="width: {{ result.ai_risk.score }}%;"></div>
+            </div>
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel">
+                <h2>Detected Vulnerabilities</h2>
+
+                {% if result.vulnerabilities %}
+                    {% for vuln in result.vulnerabilities %}
+                        <div class="finding">
+                            <div>
+                                <strong>{{ vuln.type }}</strong>
+                                <p>
+                                    {% if vuln.name %}
+                                        {{ vuln.name }} —
+                                    {% endif %}
+                                    {% if vuln.description %}
+                                        {{ vuln.description }}
+                                    {% elif vuln.risk %}
+                                        {{ vuln.risk }}
+                                    {% else %}
+                                        Security issue detected.
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            <span class="severity {{ vuln.severity|lower }}">
+                                {{ vuln.severity }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="empty">No vulnerabilities detected.</p>
+                {% endif %}
+            </div>
+
+            <div class="panel">
+                <h2>Website Information</h2>
+
+                <div class="info-row">
+                    <span>Server</span>
+                    <strong>{{ result.server }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Total Links</span>
+                    <strong>{{ result.crawl_data.get('links', [])|length }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Total Forms</span>
+                    <strong>{{ result.crawl_data.get('forms', [])|length }}</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Scan Status</span>
+                    <strong>Completed</strong>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="panel">
+            <h2>Crawled Links</h2>
+
+            {% if result.crawl_data.get('links', []) %}
+                <div class="link-list">
+                    {% for link in result.crawl_data.get('links', [])[:10] %}
+                        <p>{{ link }}</p>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="empty">No links discovered.</p>
+            {% endif %}
+        </section>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

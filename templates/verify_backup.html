@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify Domain</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="page">
+
+    <nav class="navbar">
+        <div>
+            <h2>Domain Verification</h2>
+            <p>Verify ownership before running deep security scans</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/">Scanner</a>
+            <a href="/history">History</a>
+            <a href="/verify">Verify Domain</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div>
+            <span class="tag">Verified Deep Scan</span>
+            <h1>Prove Website Ownership</h1>
+            <p>
+                Deep scans include active XSS and SQL injection checks.
+                To prevent misuse, only verified website owners can run deep scans.
+            </p>
+        </div>
+
+        <form method="POST" class="scan-box">
+            <label>Enter Your Domain</label>
+
+            <div class="input-row">
+                <input type="text" name="domain" placeholder="example.com" required>
+                <button type="submit">Generate Token</button>
+            </div>
+
+            <small>Enter only the domain you own or manage.</small>
+        </form>
+    </section>
+
+    {% if error %}
+        <div class="alert">
+            <strong>Error:</strong> {{ error }}
+        </div>
+    {% endif %}
+
+    {% if success %}
+        <div class="success-box">
+            <strong>Success:</strong> {{ success }}
+        </div>
+    {% endif %}
+
+    {% if verification %}
+        <section class="panel">
+            <h2>Verification Instructions</h2>
+
+            <p class="empty">
+                Create this file on your website:
+            </p>
+
+            <div class="code-box">
+                https://{{ verification.domain }}/.well-known/ai-wvs-verification.txt
+            </div>
+
+            <p class="empty">
+                Paste this token inside the file:
+            </p>
+
+            <div class="code-box">
+                {{ verification.token }}
+            </div>
+
+            <p class="empty">
+                After uploading the file, click the button below.
+            </p>
+
+            <form method="POST" action="/verify/check/{{ verification.id }}">
+                <button class="primary-btn" type="submit">Check Verification</button>
+            </form>
+        </section>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify Domain</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="app-shell">
+
+    <header class="topbar">
+        <div class="brand">
+            <div class="brand-icon">AI</div>
+            <div>
+                <h1>Domain Verification</h1>
+                <p>Verify ownership before running Deep Scan</p>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="/" class="{% if request.endpoint == 'index' %}active{% endif %}">Scanner</a>
+            <a href="/history" class="{% if request.endpoint == 'history' %}active{% endif %}">History</a>
+            <a href="/verify" class="{% if request.endpoint == 'verify_domain' %}active{% endif %}">Verify Domain</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="hero-grid">
+
+            <div class="hero-card">
+                <span class="pill">Ownership Verification</span>
+
+                <h2>Unlock Verified Deep Scan</h2>
+
+                <p>
+                    Deep scans include active XSS and SQL injection checks.
+                    To prevent misuse, only verified website owners can run them.
+                </p>
+
+                <div class="feature-row">
+                    <div>
+                        <strong>Step 1</strong>
+                        <span>Generate token</span>
+                    </div>
+
+                    <div>
+                        <strong>Step 2</strong>
+                        <span>Upload file</span>
+                    </div>
+
+                    <div>
+                        <strong>Step 3</strong>
+                        <span>Verify domain</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scan-card">
+                <div class="card-title">
+                    <h3>Verify Your Domain</h3>
+                    <p>Enter a public domain you own or manage</p>
+                </div>
+
+                <form method="POST">
+                    <label>Domain Name</label>
+
+                    <input class="main-input" type="text" name="domain" placeholder="example.com" required>
+
+                    <button class="primary-btn full-btn" type="submit">
+                        Generate Verification Token
+                    </button>
+
+                    <p class="hint">
+                        Localhost, private IPs, and internal networks cannot be verified in public mode.
+                    </p>
+                </form>
+            </div>
+
+        </section>
+
+        {% if error %}
+            <section class="alert-card">
+                <strong>Error</strong>
+                <p>{{ error }}</p>
+            </section>
+        {% endif %}
+
+        {% if success %}
+            <section class="success-card">
+                <strong>Success</strong>
+                <p>{{ success }}</p>
+                <a class="verify-cta" href="/">Go back to Scanner</a>
+            </section>
+        {% endif %}
+
+        {% if verification %}
+            <section class="panel">
+                <div class="section-title">
+                    <h3>Verification Instructions</h3>
+                    <p>Upload this token file to prove you control the domain.</p>
+                </div>
+
+                <div class="steps-list">
+
+                    <div class="step-box">
+                        <span>1</span>
+                        <div>
+                            <h4>Create this file path on your website</h4>
+                            <div class="code-box">
+                                https://{{ verification.domain }}/.well-known/ai-wvs-verification.txt
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-box">
+                        <span>2</span>
+                        <div>
+                            <h4>Paste this token inside the file</h4>
+                            <div class="code-box">
+                                {{ verification.token }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-box">
+                        <span>3</span>
+                        <div>
+                            <h4>Check verification after uploading</h4>
+
+                            <form method="POST" action="/verify/check/{{ verification.id }}">
+                                <button class="primary-btn" type="submit">
+                                    Check Verification
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        {% endif %}
+
+        <section class="panel">
+            <div class="section-title">
+                <h3>How to Upload the File</h3>
+                <p>Use one of these methods depending on your hosting.</p>
+            </div>
+
+            <div class="content-grid no-margin">
+                <div class="mini-guide">
+                    <h4>cPanel Hosting</h4>
+                    <p>
+                        Open File Manager, go to public_html, create a folder named .well-known,
+                        then create ai-wvs-verification.txt and paste the token inside it.
+                    </p>
+                </div>
+
+                <div class="mini-guide">
+                    <h4>Linux Server</h4>
+                    <p>
+                        Create /var/www/html/.well-known/ai-wvs-verification.txt
+                        and paste only the token inside the file.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>
